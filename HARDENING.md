@@ -39,3 +39,21 @@ base=$(git merge-base hardened upstream/master)
 git diff "$base"..upstream/master -- src tools package.json pnpm-lock.yaml .github/workflows
 git diff -G 'fetch[[:space:]]*\(|XMLHttpRequest|API\.|manifest|importScripts|webNavigation'   "$base"..upstream/master -- src tools .github/workflows
 ~~~
+
+## Build and verify
+
+Use Node 24 or later and the pnpm version pinned in `package.json`. The following sequence validates each artifact before the next build replaces `dist/`. It leaves Chrome MV3 ready to load unpacked.
+
+~~~sh
+export pnpm_config_ignore_scripts=true pnpm_config_verify_deps_before_run=error
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm test
+for target in firefox mv2 chrome-mv3; do
+  pnpm "build-$target" && node tools/verify-hardening.js &&
+    STYLUS_WORKER_DIST=dist node --test tools/test-worker-hardening.js || exit 1
+done
+~~~
+
+In a disposable Chrome profile, open `chrome://extensions`, enable Developer mode and load the generated `dist/` directory. Import a benign test style in Manager. Confirm its computed effect in a controlled HTTPS page, a cross-origin frame and an `about:blank` frame. Open the popup, side panel, Manager, Editor and framed Options. Save and reload the style and a local preference, then export and reimport the JSON backup.
+
+In Mode A, the service worker inspector should report a CSP violation for `await fetch('https://example.com')`. In the webpage's Stylus isolated-world console, send a read-only request for `prefs.get` and verify the wrapped `Blocked content-script access to API.prefs.get` response. The Node suite uses synthetic sender and method fixtures for privileged setter and inherited-method rejection. Record browser versions and any remaining platform-specific checks on issue #10.
