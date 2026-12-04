@@ -6,13 +6,23 @@ on:
       - 'tools/**'
       - '*.js' # root configs
       - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - '!src/types.d.ts'
       - .github/workflows/ci.yml
     branches:
       - "**"
 
   pull_request:
-    branches: [master]
+    branches: [master, hardened]
+
+permissions:
+  contents: read
+
+env:
+  STYLUS_EGRESS_MODE: A
+  pnpm_config_ignore_scripts: 'true'
+  pnpm_config_verify_deps_before_run: error
 
 jobs:
   build:
@@ -21,28 +31,32 @@ jobs:
       matrix:
         build: [chrome-mv3, firefox, mv2]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 100 # to have build index in _REV
           fetch-tags: true
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: 'package.json'
 
-      - run: pnpm install --ignore-scripts # ignore postinstall hook
+      - run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: Test & Build
-        run: pnpm run-p test build-${{matrix.build}}
-        if: ${{matrix.build == 'chrome-mv3'}}
+      - name: Test
+        if: matrix.build == 'chrome-mv3'
+        run: pnpm test
 
       - name: Build
         run: pnpm build-${{matrix.build}}
-        if: ${{matrix.build != 'chrome-mv3'}}
+
+      - name: Verify built extension
+        run: |
+          node tools/verify-hardening.js
+          STYLUS_WORKER_DIST=dist node --test tools/test-worker-hardening.js
 
       - run: echo "_REV=$(git describe --abbrev=7)" >> $GITHUB_ENV
       - name: upload "${{matrix.build}}" to github
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: 'stylus-${{matrix.build}}-${{env._REV}}'
           path: 'dist/*'
