@@ -3,7 +3,6 @@
   "manifest_version": 3,
   "permissions": [
     "declarativeNetRequestWithHostAccess",
-    "identity",
     "idle",
     "offscreen",
     "scripting",
@@ -18,26 +17,12 @@
   "commands": {
     "_execute_action": {}
   },
-  "content_scripts": [
-    {
-      "matches": ["https://greasyfork.org/*scripts/*", "https://sleazyfork.org/*scripts/*"],
-      "js": ["js/install-hook-greasyfork.js"],
-      "run_at": "document_start"
-    }, {
-      "matches": ["https://userstyles.world/*"],
-      "js": ["js/install-hook-userstylesworld.js"],
-      "run_at": "document_start"
-    },
-    {
-      "matches": ["https://userstyles.org/*"],
-      "js": ["js/hook-uso-page-mv3.js"],
-      "run_at": "document_start",
-      "world": "MAIN"
-    }
-  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; object-src 'none'"
+  },
   "web_accessible_resources": [{
     "resources": ["install-usercss.html"],
     "matches": ["<all_urls>"],
-    "use_dynamic_url": false
+    "use_dynamic_url": true
   }]
 }

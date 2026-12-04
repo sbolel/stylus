@@ -7,7 +7,7 @@ const {escapeForRe, BUILD, DEV, MV3, ROOT, TARGET, ZIP, CM_PACKAGE_PATH, SRC} = 
 
 const {GITHUB_ACTIONS} = process.env;
 const DEBUG = +process.env.DEBUG || 0;
-const DST = `${ROOT}dist${GITHUB_ACTIONS ? '' : `-${TARGET}`}/`;
+const DST = `${ROOT}dist${DEV && !GITHUB_ACTIONS ? `-${TARGET}` : ''}/`;
 const CSS = 'css/';
 const JS = 'js/';
 const SHIM = ROOT + 'tools/shim/';

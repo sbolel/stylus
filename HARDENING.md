@@ -6,7 +6,7 @@ The audit covers Stylus v2.4.19 at `openstyles/stylus@b0c6bc57`, including the `
 
 Mode A is the active policy. Extension pages and workers use `connect-src 'self' data: blob:`. Author local styles in the editor and transfer them with Manager's JSON import/export. CSS applied to websites is governed by each site's own policy. Browser-managed profile sync is a separate browser setting.
 
-Mode B is a build-time choice for manual HTTPS UserCSS installation. Set `STYLUS_EGRESS_MODE=B` when building and verifying each artifact. In this mode the connection directive adds `https:`. Approve exact public distribution origins in the downloader allowlist before use. No distribution origins are approved at the audited baseline. Rebuild without the environment override to return to Mode A. Both modes disable cloud providers, gallery hooks and scheduled remote updates.
+Mode B is a build-time choice for manual HTTPS UserCSS installation. Set `STYLUS_EGRESS_MODE=B` when building and verifying each artifact. In this mode the connection directive adds `https:`. Supply approved public distribution origins as a comma-separated list in `STYLUS_INSTALL_ORIGINS` for the same build. No distribution origins are approved at the audited baseline. Rebuild without the environment override to return to Mode A. Both modes disable cloud providers, gallery hooks and scheduled remote updates.
 
 ## Hardening invariants
 
@@ -20,6 +20,10 @@ Mode B is a build-time choice for manual HTTPS UserCSS installation. Set `STYLUS
 | INV-06 | The built manifests omit identity, a static key and MAIN-world gallery scripts. The MV3 installer uses a dynamic resource URL. |
 | INV-07 | Workers load only packaged file/export pairs. Less rendering disables JavaScript and external importer access. |
 | INV-08 | CI uses pinned Actions, read-only contents access, a frozen lockfile without install scripts, and a post-build check for every target. Store publication is disabled. |
+
+## Local browser privileges
+
+MV3 retains `declarativeNetRequestWithHostAccess`. Early style delivery uses session rules to carry the local FOUC cache cookie and removes the rules as tabs unload. Background startup also cleans stale rules. The cache transfer reads a blob URL and icon decoding uses packaged resources or local image data, all covered by the extension CSP. Browser style application still requires the all-URL, all-frame content script.
 
 ## Fork sync protocol
 
