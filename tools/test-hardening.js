@@ -2,6 +2,7 @@
 
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const {patchCsp, patchCspMetaTag} = require('../src/background/host-csp.js');
 const {createApiInvoker} = require('../src/background/invoke-api.js');
 
 const id = 'fixture-id';
@@ -111,4 +112,12 @@ test('only own callable API members resolve in either sender context', () => {
     }
   }
   assert.equal(calls.length, 0);
+});
+
+test('header policies retain every byte and the meta path opens no response filter', () => {
+  for (const policy of ['', "default-src 'none'", "STYLE-src  'nonce-fixture'; sandbox",
+    "default-src 'self'; img-src data:; font-src 'none', script-src 'self'"]) {
+    assert.equal(patchCsp(policy), policy);
+  }
+  assert.equal(patchCspMetaTag('fixture-request'), undefined);
 });

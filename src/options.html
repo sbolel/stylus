@@ -334,16 +334,15 @@
             <input type="checkbox" id="styleViaXhr" class="slider">
           </label>
           <label class="sites" show-if="styleViaXhr"></label>
-          <label class="webRequestBlocking">
+          <label hidden>
             <p i18n="optionsAdvancedPatchCsp">
               <a i18n="title:optionsAdvancedPatchCspNote"
                  data-cmd="note" class=icon tabindex="0">
                 <i class=i-info></i>
               </a>
             </p>
-            <input type="checkbox" id="patchCsp" class="slider">
+            <input type="checkbox" id="patchCsp" class="slider" disabled hidden>
           </label>
-          <label class="sites" show-if="patchCsp"></label>
           <label>
             <p i18n="optionsAdvancedStyleViaASS"></p>
             <input type="checkbox" id="styleViaASS" class="slider">
