@@ -6,16 +6,16 @@ The audit covers Stylus v2.4.19 at `openstyles/stylus@b0c6bc57`, including the `
 
 Mode A is the active policy. Extension pages and workers use `connect-src 'self' data: blob:`. Author local styles in the editor and transfer them with Manager's JSON import/export. CSS applied to websites is governed by each site's own policy. Browser-managed profile sync is a separate browser setting.
 
-Mode B is a build-time choice for manual HTTPS UserCSS installation. Set `STYLUS_EGRESS_MODE=B` when building and verifying each artifact. In this mode the connection directive adds `https:`. Supply approved public distribution origins as a comma-separated list in `STYLUS_INSTALL_ORIGINS` for the same build. No distribution origins are approved at the audited baseline. Rebuild without the environment override to return to Mode A. Both modes disable cloud providers, gallery hooks and scheduled remote updates.
+Mode B is a build-time choice for manual HTTPS UserCSS installation. Set `STYLUS_EGRESS_MODE=B` and supply one or more approved public HTTPS origins as a comma-separated list in `STYLUS_INSTALL_ORIGINS` when building and verifying each artifact. In this mode `connect-src` adds only those canonicalized origins, and manual `.user.css` downloads enforce a 30-second timeout and 2 MiB size limit. No distribution origins are approved at the audited baseline. Rebuild without the environment override to return to Mode A. Both modes disable cloud providers, gallery hooks and scheduled remote updates.
 
 ## Hardening invariants
 
 | ID | Guarantee |
 | --- | --- |
-| INV-01 | Browser-issued sender identity, frame URL and top-level tab govern RPC. Core content scripts have four rendering methods. Dispatch resolves only own API members. |
+| INV-01 | Browser-issued sender identity, frame URL and top-level tab govern RPC. Core content scripts have four rendering methods, `styles.getSectionsByUrl` is bound to the caller's origin, and dispatch resolves only own API members. |
 | INV-02 | Extension pages and workers receive the selected explicit CSP in each built manifest. The default policy permits local connections only. |
 | INV-03 | The extension preserves the host's HTTP and HTML meta CSP, including on upgrades with saved preferences. |
-| INV-04 | Gallery hooks, install counters, error-title searches, cloud OAuth brokers and scheduled style checks are disabled. Remote installs require explicit Mode B policy and a validated destination. |
+| INV-04 | Gallery hooks, install counters, error-title searches, cloud OAuth brokers and scheduled style checks are disabled, and legacy cloud sync state/options are scrubbed on startup. Remote installs require explicit Mode B policy and a validated destination. |
 | INV-05 | Rendering an iframe never copies the top-level origin into a page-visible HTML attribute. |
 | INV-06 | The built manifests omit identity, a static key and MAIN-world gallery scripts. The MV3 installer uses a dynamic resource URL. |
 | INV-07 | Workers load only packaged file/export pairs. Less rendering disables JavaScript and external importer access. |

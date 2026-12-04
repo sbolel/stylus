@@ -134,9 +134,14 @@ function makeManifest(files) {
     delete base.key;
   }
   if (VARS.MANUAL_INSTALLS) {
+    if (!VARS.INSTALL_ORIGINS.length) {
+      throw new Error('Mode B requires STYLUS_INSTALL_ORIGINS');
+    }
     const policy = base.content_security_policy;
     const strict = MV3 ? policy.extension_pages : policy;
-    const manual = strict.replace("connect-src 'self' data: blob:", '$& https:');
+    const directive = "connect-src 'self' data: blob:";
+    const manual = strict.replace(directive, () =>
+      `${directive} ${VARS.INSTALL_ORIGINS.join(' ')}`);
     base.content_security_policy = MV3 ? {extension_pages: manual} : manual;
   }
   return JSON.stringify(base, null, 2);

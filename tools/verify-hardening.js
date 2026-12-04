@@ -3,10 +3,20 @@
 const assert = require('node:assert/strict');
 const {readFileSync, readdirSync} = require('node:fs');
 const {join, resolve} = require('node:path');
+const {parseInstallOrigins} = require('./egress-origins');
 
-const removedEndpoints = ['api.dropboxapi.com', 'styles/install/', 'api.github.com/search/issues'];
+const removedEndpoints = [
+  'api.dropboxapi.com',
+  'api.github.com/search/issues',
+  'api.onedrive.com',
+  'icons.duckduckgo.com',
+  'oauth2.googleapis.com',
+  'styles/install/',
+  'userstyles.world/api/',
+  'webdav.js',
+];
 
-function verifyManifest(manifest, mode) {
+function verifyManifest(manifest, mode, rawOrigins = '') {
   assert(['A', 'B'].includes(mode), 'Unknown egress mode');
   assert([2, 3].includes(manifest.manifest_version), 'Unknown manifest version');
   const mv3 = manifest.manifest_version === 3;
@@ -23,8 +33,11 @@ function verifyManifest(manifest, mode) {
     assert(!actual.has(name), `Duplicate CSP directive: ${name}`);
     actual.set(name, sources.sort());
   }
-  const connect = ["'self'", 'blob:', 'data:'];
-  if (mode === 'B') connect.push('https:');
+  const origins = mode === 'B' ? parseInstallOrigins(rawOrigins) : [];
+  if (mode === 'B') {
+    assert(origins.length > 0, 'Mode B requires STYLUS_INSTALL_ORIGINS');
+  }
+  const connect = ["'self'", 'blob:', 'data:', ...origins].sort();
   assert.deepEqual(Object.fromEntries(actual), {
     'default-src': ["'self'"],
     'style-src': ["'self'", "'unsafe-inline'"],
@@ -52,9 +65,9 @@ function verifyManifest(manifest, mode) {
   }
 }
 
-function verifyBuild(dir, mode) {
+function verifyBuild(dir, mode, rawOrigins = process.env.STYLUS_INSTALL_ORIGINS || '') {
   const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
-  verifyManifest(manifest, mode);
+  verifyManifest(manifest, mode, rawOrigins);
   const files = readdirSync(dir, {recursive: true}).filter(file => file.endsWith('.js'));
   const mv3 = manifest.manifest_version === 3;
   assert(files.includes(join('js', 'apply.js')), 'Missing core apply bundle');

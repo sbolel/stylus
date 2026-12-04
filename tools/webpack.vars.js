@@ -6,6 +6,7 @@ const path = require('path');
 const {escapeForRe, BUILD, DEV, MV3, ROOT, TARGET, ZIP, CM_PACKAGE_PATH, SRC} = require('./util');
 
 const {GITHUB_ACTIONS} = process.env;
+const {parseInstallOrigins} = require('./egress-origins');
 const DEBUG = +process.env.DEBUG || 0;
 const DST = `${ROOT}dist${DEV && !GITHUB_ACTIONS ? `-${TARGET}` : ''}/`;
 const CSS = 'css/';
@@ -47,8 +48,9 @@ const VARS = {
   DEV,
   ENTRY: false,
   MANUAL_INSTALLS: process.env.STYLUS_EGRESS_MODE === 'B',
-  INSTALL_ORIGINS: (process.env.STYLUS_INSTALL_ORIGINS || '')
-    .split(',').map(s => s.trim()).filter(Boolean),
+  INSTALL_ORIGINS: process.env.STYLUS_EGRESS_MODE === 'B'
+    ? parseInstallOrigins(process.env.STYLUS_INSTALL_ORIGINS)
+    : [],
   IS_BG: false,
   JS,
   MIRROR_PREFIX,

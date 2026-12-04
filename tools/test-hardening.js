@@ -72,12 +72,16 @@ test('ordinary pages, blank frames and third-party-framed extension views', () =
     calls.length = 0;
     assert.equal(invoke({path: 'tabs.set', args: []}, frame), null);
     assert.equal(calls.length, 0);
+    const targetUrl = frame.url.startsWith(root) ? frame.url : site;
     for (const path of allowed) {
-      const msg = {path, args: [7]};
+      const arg = path === 'styles.getSectionsByUrl' ? targetUrl : 7;
+      const msg = {path, args: [arg]};
       assert.equal(invoke(msg, frame), null);
-      assert.deepEqual(calls.at(-1), {context: {msg, sender: frame}, args: [7]});
+      assert.deepEqual(calls.at(-1), {context: {msg, sender: frame}, args: [arg]});
     }
     assert.equal(calls.length, allowed.length);
+    const cross = {path: 'styles.getSectionsByUrl', args: ['https://other.example/']};
+    assert.throws(() => invoke(cross, frame), /Blocked content-script cross-origin/);
   }
 });
 

@@ -59,8 +59,9 @@ document.on('visibilitychange', () => {
     };
     firstGet = getData();
   } else if (__.MANUAL_INSTALLS && window === top) {
-    initialUrl = await chooseManualStyleUrl();
-    firstGet = API.util.download(initialUrl);
+    const picked = await chooseManualStyleUrl();
+    initialUrl = picked.url;
+    firstGet = Promise.resolve(picked.code);
   } else {
     $id('header').textContent = 'Use the editor or import a local style backup in Manage.';
     return;
@@ -181,12 +182,26 @@ document.on('visibilitychange', () => {
 function chooseManualStyleUrl() {
   return new Promise(resolve => {
     const form = $id('manual-install-url');
+    const input = $id('manual-style-url');
+    let busy = false;
     form.hidden = false;
-    form.onsubmit = evt => {
+    input.oninput = () => input.setCustomValidity('');
+    form.onsubmit = async evt => {
       evt.preventDefault();
-      if (!evt.isTrusted || !form.reportValidity()) return;
-      form.hidden = true;
-      resolve($id('manual-style-url').value.trim());
+      input.setCustomValidity('');
+      if (busy || !evt.isTrusted || !form.reportValidity()) return;
+      busy = true;
+      const url = input.value.trim();
+      try {
+        const code = await API.util.download(url);
+        form.hidden = true;
+        resolve({code, url});
+      } catch (err) {
+        input.setCustomValidity(err?.message || String(err));
+        form.reportValidity();
+      } finally {
+        busy = false;
+      }
     };
   });
 }

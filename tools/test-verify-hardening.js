@@ -7,14 +7,15 @@ const {join} = require('node:path');
 const {test} = require('node:test');
 const {verifyBuild} = require('./verify-hardening');
 
-function fixture(t, version = 3, mode = 'A') {
+function fixture(t, version = 3, mode = 'A', origins = 'https://styles.example/') {
   const dir = mkdtempSync(join(tmpdir(), 'stylus-build-test-'));
   t.after(() => rmSync(dir, {recursive: true, force: true}));
   mkdirSync(join(dir, 'js'));
   const background = version === 3 ? 'sw.js' : join('js', 'background.js');
   writeFileSync(join(dir, background), '');
   writeFileSync(join(dir, 'js', 'apply.js'), '');
-  const connect = "connect-src 'self' data: blob:" + (mode === 'B' ? ' https:' : '');
+  const extra = mode === 'B' ? ' https://styles.example' : '';
+  const connect = "connect-src 'self' data: blob:" + extra;
   const csp = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
     `font-src 'self' data:; ${connect}; object-src 'none'`;
   const manifest = {
@@ -34,11 +35,11 @@ function fixture(t, version = 3, mode = 'A') {
     resources: ['install-usercss.html'],
     use_dynamic_url: true,
   }];
-  function check(edit) {
+  function check(edit, rawOrigins = origins) {
     const copy = structuredClone(manifest);
     if (edit) edit(copy);
     writeFileSync(join(dir, 'manifest.json'), JSON.stringify(copy));
-    return verifyBuild(dir, mode);
+    return verifyBuild(dir, mode, mode === 'B' ? rawOrigins : '');
   }
   return {dir, background, check};
 }
@@ -49,6 +50,17 @@ test('the build gate accepts both manifest shapes in both egress modes', t => {
       const {check} = fixture(t, version, mode);
       assert.match(check(), new RegExp(`MV${version} Mode ${mode}`));
     }
+    const {check: checkModeB} = fixture(t, version, 'B');
+    assert.throws(() => checkModeB(null, ''), /STYLUS_INSTALL_ORIGINS/);
+    assert.throws(() => checkModeB(m => {
+      const from = 'https://styles.example';
+      if (version === 3) {
+        m.content_security_policy.extension_pages =
+          m.content_security_policy.extension_pages.replace(from, 'https:');
+      } else {
+        m.content_security_policy = m.content_security_policy.replace(from, 'https:');
+      }
+    }), /CSP/);
   }
 });
 
@@ -94,6 +106,11 @@ test('the gate checks nested JS chunks and background scripts in both manifest b
       [background, 'styles/install/'],
       [join('js', 'apply.js'), 'api.dropboxapi.com'],
       [join('js', 'chunks', 'popup.js'), 'api.github.com/search/issues'],
+      [background, 'oauth2.googleapis.com'],
+      [background, 'api.onedrive.com'],
+      [background, 'webdav.js'],
+      [join('js', 'chunks', 'popup.js'), 'icons.duckduckgo.com'],
+      [join('js', 'chunks', 'popup.js'), 'userstyles.world/api/'],
     ]) {
       writeFileSync(join(dir, file), JSON.stringify(endpoint));
       assert.throws(() => check(), /Removed endpoint/);
