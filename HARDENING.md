@@ -25,6 +25,8 @@ Mode B is a build-time choice for manual HTTPS UserCSS installation. Set `STYLUS
 
 MV3 retains `declarativeNetRequestWithHostAccess`. Early style delivery uses session rules to carry the local FOUC cache cookie and removes the rules as tabs unload. Background startup also cleans stale rules. The cache transfer reads a blob URL and icon decoding uses packaged resources or local image data, all covered by the extension CSP. Browser style application still requires the all-URL, all-frame content script.
 
+Frame configuration omits the top-level origin. The Firefox 59+ wrapped-document stylesheet fallback in `src/content/style-injector.js` stays enabled. It selects a creation document for compatible injection on CSP-protected pages and can make sheets readable by page code. It carries no top-level URL. Revisit sheet visibility with a supported Firefox runtime before changing that fallback.
+
 ## Fork sync protocol
 
 1. On a clean checkout, verify the upstream fetch URL and the fork push URL with `git remote -v`. Fetch with `git fetch upstream`.

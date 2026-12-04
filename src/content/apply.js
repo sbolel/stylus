@@ -107,7 +107,6 @@ async function applyStyles(data, isInitial = !own.sections) {
   if (!data.cfg) data.cfg = own.cfg;
   Object.assign(own, global[Symbol.for(SYM_ID)] = data);
   // used by child frames via parentStyles
-  if (!isFrame && own.cfg.topUrl === '') own.cfg.topUrl = location.origin;
   if (styleInjector.list.length) styleInjector.apply(own, true);
   else if (!own.cfg.off) styleInjector.apply(own);
   styleInjector.toggle(!own.cfg.off);
@@ -221,17 +220,7 @@ function updateDisableAll() {
   }
 }
 
-function updateExposeIframes() {
-  const attr = 'stylus-iframe';
-  const el = document.documentElement;
-  if (!el) return; // got no styles so styleInjector didn't wait for <html>
-  if (!own.cfg.top || !styleInjector.list.length) {
-    if (el.hasAttribute(attr)) el.removeAttribute(attr);
-  } else if (el.getAttribute(attr) !== own.cfg.topUrl) {
-    // Checking first to avoid DOM mutations
-    el.setAttribute(attr, own.cfg.topUrl);
-  }
-}
+function updateExposeIframes() {}
 
 function updateCount() {
   let ids, str;
