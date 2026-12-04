@@ -30,8 +30,6 @@ import * as tabMan from './tab-manager';
 import {openEditor, openManager, openTab} from './tab-util';
 import * as updateMan from './update-manager';
 import * as usercssMan from './usercss-manager';
-import * as usoApi from './uso-api';
-import * as uswApi from './usw-api';
 import {worker} from './util';
 
 Object.assign(API, /** @namespace API */ {
@@ -68,10 +66,8 @@ Object.assign(API, /** @namespace API */ {
   },
   updater: updateMan,
   usercss: usercssMan,
-  uso: usoApi,
-  usw: uswApi,
   util: {
-    download,
+    ...__.MANUAL_INSTALLS && {download},
     setClientData,
     setSystemDark,
   },

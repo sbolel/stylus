@@ -300,7 +300,6 @@ module.exports = [
     output: {path: DST + JS},
   })),
 
-  MV3 && makeLibrary('db-to-cloud/lib/drive/webdav', 'webdav'),
 
   makeContentScript('apply.js'),
   makeContentScript('hook-uso.js'),

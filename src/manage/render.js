@@ -44,10 +44,9 @@ let partChecker,
   partInfoVer,
   partNameLink,
   partNewUI,
-  partOldCheckUpdate,
   partOldConfigure,
   partTargets;
-let tplConfigureIcon, tplEverything, tplExtra, tplSep, tplTarget, tplUpdaterIcons;
+let tplConfigureIcon, tplEverything, tplExtra, tplSep, tplTarget;
 
 function createAgeText(el, style) {
   let val = style.updateDate || style.installDate;
@@ -83,7 +82,6 @@ function createParts(isNew) {
   partInfoVer = partEntry.$('[data-type=version]');
   partTargets = partEntry.$('.targets');
   partOldConfigure = !isNew && partEntry.$('.configure-usercss');
-  partOldCheckUpdate = !isNew && partEntry.$('.check-update');
   return partEntry;
 }
 
@@ -111,7 +109,6 @@ export function createStyleElement({styleMeta: style, styleNameLC: nameLC, style
   partInfoSize.title = `${t('genericSize')}: ${groupThousands(size)} B`;
   if (!isTable) {
     partOldConfigure.classList.toggle('hidden', !configurable);
-    partOldCheckUpdate.classList.toggle('hidden', !updateUrl);
   }
   // Now that we assigned the parts, we can clone the element
   const entry = partEntry.cloneNode(true);
@@ -124,12 +121,8 @@ export function createStyleElement({styleMeta: style, styleNameLC: nameLC, style
     (style.enabled ? 'enabled' : 'disabled') +
     (updateUrl ? ' updatable' : '') +
     (ud ? ' usercss' : '');
-  if (isTable && (updateUrl || configurable)) {
-    entry.$('.actions').append(...[
-      updateUrl && (tplUpdaterIcons ??= template.updaterIcons).cloneNode(true),
-      configurable && (tplConfigureIcon ??= template.configureIcon).cloneNode(true),
-    ].filter(Boolean));
-  }
+  if (isTable && configurable)
+    entry.$('.actions').append((tplConfigureIcon ??= template.configureIcon).cloneNode(true));
   createTargetsElement({entry, style});
   return entry;
 }

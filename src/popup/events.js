@@ -23,7 +23,6 @@ import {installed, updateStyleEntry} from './render';
  */
 const selConfig = '.configure';
 const selEdit = '.style-edit-link';
-const selFinder = '#find-styles-btn';
 const selManager = '#popup-manage-button';
 const selOptions = '#options-btn';
 export const selUnstylable = '#unstylable';
@@ -39,17 +38,14 @@ export const EntryClick = {
 /** All these handlers accept a right-click, `btn = 2` property is added below */
 const GlobalClick = {
   'a[href*="edit.html"]': openEditor,
-  [selFinder]: openStyleFinder,
   [selManager]: openManager,
   [selOptions]: openOptions,
   [selManager + '~' + SPLIT_BTN_MENU + ' a'](evt, entry, btn) {
     if (btn === 2) openManager(null, entry, btn);
   },
 };
-export const styleFinder = {};
 export const tSideHint = '\n' + t('popupSidePanelOpenHint');
 export const pSideConfig = 'popup.sidePanel.config';
-export const pSideFinder = 'popup.sidePanel.finder';
 const pSideEditor = 'popup.sidePanel.editor';
 const sideTitleMap = {
   [pSideEditor]: selEdit + ', #write-wrapper a',
@@ -57,7 +53,6 @@ const sideTitleMap = {
   [pSideOptions]: selOptions,
   ...!isSidebar && {
     [pSideConfig]: selConfig,
-    [pSideFinder]: selFinder,
   },
 };
 
@@ -67,10 +62,6 @@ $(selUnstylable + ' a').onShowNote = box => {
   box.classList.add('inline');
   $(selUnstylable).after(box);
 };
-$(selFinder).on('split-btn', async e => {
-  if (!styleFinder.on) await import('./search');
-  styleFinder.inSite(e);
-});
 $(selManager).title += '\n<Shift>: ' + t('popupManageSiteStyles');
 $(selManager).on('split-btn', openManager);
 if ((__.B_FIREFOX || __.B_ANY && FIREFOX) && isTouch)
@@ -80,10 +71,8 @@ onMessage.set(({method, reason, style}) => {
   if (!tabUrl)
     return;
   const del = method === 'styleDeleted';
-  const busy = (del || method === 'styleAdded' || method === 'styleUpdated')
-    && !/^editPreview/.test(reason)
-    && updateStyleEntry(style.id, del);
-  if (busy) styleFinder.on?.(method, style.id, busy);
+  if ((del || method === 'styleAdded' || method === 'styleUpdated') && !/^editPreview/.test(reason))
+    updateStyleEntry(style.id, del);
 });
 
 let hideContextMenu;
@@ -204,19 +193,6 @@ function openManager(event, entry, button) {
  */
 export function openOptions(event, entry, button) {
   return openDashboard(null, button === 2, close, tabId);
-}
-
-/**
- * @param {MouseEvent|KeyboardEvent} event
- * @param {StyleEntryElement} [entry]
- * @param {number} [button]
- */
-export async function openStyleFinder(event, entry, button) {
-  if (browserSidebar && !isSidebar && (button === 2 || __values[pSideFinder]))
-    return openSidebar(`popup.html?${pSideFinder}`, close, tabId);
-  this.disabled = true;
-  if (!styleFinder.on) await import('./search');
-  styleFinder.inline();
 }
 
 /**

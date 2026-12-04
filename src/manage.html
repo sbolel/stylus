@@ -30,10 +30,7 @@
         <button class="enable" i18n="enableStyleLabel"></button>
         <button class="disable" i18n="disableStyleLabel"></button>
         <button class="delete" i18n="deleteStyleLabel"></button>
-        <button class="check-update" i18n="checkForUpdate"></button>
-        <button class="update" i18n="installUpdate" hidden></button>
         <button class="configure-usercss" i18n="configureStyle"></button>
-        <span class="update-note"></span>
       </p>
     </div>
   </template>
@@ -66,24 +63,6 @@
     <a class="configure-usercss" i18n="title:configureStyle" tabindex="0">
       <i class=i-config></i>
     </a>
-  </template>
-
-  <template data-id="updaterIcons">
-    <span class="updater-icons flex">
-      <a class="check-update" i18n="title:checkForUpdate" tabindex="0">
-        <i class=i-update-check></i>
-      </a>
-      <a class="update" i18n="title:installUpdate" tabindex="0">
-        <i class=i-install></i>
-      </a>
-      <span class="up-to-date" i18n="title:updateCheckSucceededNoUpdate">
-        <i class=i-check1></i>
-      </span>
-      <span class="updated" i18n="title:updateCompleted">
-        <i class=i-check2></i>
-      </span>
-      <span class="update-note"></span>
-    </span>
   </template>
 
   <template data-id="appliesToTarget">
@@ -209,10 +188,6 @@
         <summary></summary>
       </details>
       <main class="flex wrap center-items">
-        <button id="check-all-updates" i18n="title:checkAllUpdates" class="icon">
-          <i class=i-update-check></i>
-          <span id="update-progress"></span>
-        </button>
         <button id="update-history-button" i18n="title:genericHistoryLabel" class="icon">
           <i class=i-log></i>
         </button>
@@ -230,19 +205,11 @@
             <i class=i-plus></i>
           </button>
         </a>
-        <div id="update-all">
-          <template data-id="updateAll">
-            <button id="apply-all-updates" i18n="applyAllUpdates"></button>
-            <span id="update-all-no-updates" i18n="updateAllCheckSucceededNoUpdate"></span>
-            <button id="check-all-updates-force" i18n="checkAllUpdatesForce"></button>
-          </template>
-        </div>
+        <% if (__.MANUAL_INSTALLS) { %>
+        <a href="install-usercss.html" target="_blank" rel="noopener">Install from HTTPS URL</a>
+        <% } %>
 
         <div id="backup" class="flex wrap center-items">
-          <button id="sync-styles" class="icon flex center-items" i18n="title:optionsCustomizeSync">
-            <img hidden>
-            <i class=i-cloud></i>
-          </button>
           <button id="import" i18n="importLabel"></button>
           <span class="split-btn">
             <button id="export" i18n="exportLabel"></button

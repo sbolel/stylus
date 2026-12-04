@@ -1,13 +1,12 @@
 import {pFavicons, pFaviconsGray, pManageNewUi, pManageNewUiTargets} from '@/js/consts';
-import {$$remove, $create, $root, $toggleClasses} from '@/js/dom';
+import {$root, $toggleClasses} from '@/js/dom';
 import {getCssMediaRuleByName} from '@/js/dom-util';
 import {API} from '@/js/msg-api';
 import {__values, subscribe} from '@/js/prefs';
 import {renderTargetIcons} from '@/js/target-icons';
 import {MEDIA_OFF, MEDIA_ON} from '@/js/dom-themer';
-import {favicon} from '@/js/urls';
 import {debounce} from '@/js/util';
-import {createTargetsElement, favsBusy, partEntry, showStyles} from './render';
+import {createTargetsElement, showStyles} from './render';
 import {installed} from './util';
 
 const MEDIA_NAME = 'table'; // from manage-table.css
@@ -49,18 +48,11 @@ export async function render(init) {
     oldUI: !tableView,
     'has-targets': !tableView || !!targets,
   });
-  let iconsMissing = favicons && !$('#links img');
-  if (iconsMissing) {
-    for (const /**@type{HTMLAnchorElement}*/el of $$('#links a')) {
-      el.prepend($create('img', {src: favicon(el.hostname)}));
-    }
-  } else if (!favicons && !init) {
-    $$remove('#links img');
-  }
+  let iconsMissing;
   if (init) {
     return;
   }
-  if (enabledChanged || iconsMissing && !favsBusy && !partEntry) {
+  if (enabledChanged) {
     installed.textContent = '';
     API.styles.getCore({sections: true, size: true}).then(showStyles);
     return;

@@ -51,7 +51,7 @@ const defaults = {
   [pStyleViaXhr + '.sites']: '',
   [pStyleViaXhr + '.sitesOnly']: false,
 
-  [pUrlInstaller]: true,          // auto-open installer page for supported .user.css urls
+  [pUrlInstaller]: false,          // auto-open installer page for supported .user.css urls
   'windowPosition': {},           // detached window position
   'compactWidth': 850,
 
@@ -83,7 +83,7 @@ const defaults = {
   'manage.minColumnWidth': 750,
   // the new compact layout doesn't look good on Android yet
   [pManageNewUi]: true,
-  [pFavicons]: true,              // show favicons for the sites in applies-to
+  [pFavicons]: false,              // show favicons for the sites in applies-to
   [pFaviconsGray]: false,         // gray out favicons
   [pManageNewUiTargets]: 3,       // max number of applies-to targets visible: 0 = none
   'manage.newUI.sort': 'title,asc',
@@ -180,7 +180,7 @@ const defaults = {
   'popupWidth': 246,              // popup width in pixels
   'popupWidthMax': 280,           // popup width in pixels
 
-  'updateInterval': 24,           // user-style automatic update interval, hours (0 = disable)
+  'updateInterval': 0,           // user-style automatic update interval, hours (0 = disable)
   'updateOnlyEnabled': false,
 };
 const warnUnknown = console.warn.bind(console, 'Unknown preference "%s"');

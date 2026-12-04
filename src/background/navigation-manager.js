@@ -56,37 +56,6 @@ async function onNavigation(navType, data) {
 if (!__.MV3) {
   const exec = browser.tabs.executeScript;
   /*
-   * Expose style version on greasyfork/sleazyfork 1) info page and 2) code page
-   * Not using manifest.json to avoid injecting in unrelated sub-pages.
-   */
-  const urlMatches = '/scripts/\\d+[^/]*(/code)?([?#].*)?$';
-  webNavigation.onCommitted.addListener(({tabId}) => {
-    exec(tabId, {
-      file: `/${__.JS}install-hook-greasyfork.js`,
-      runAt: 'document_start',
-    });
-  }, {
-    url: [
-      {hostEquals: 'greasyfork.org', urlMatches},
-      {hostEquals: 'sleazyfork.org', urlMatches},
-    ],
-  });
-
-  /*
-   * Removes the Get Stylus button on style pages.
-   * Not using manifest.json as adding a content script may disable the extension on update.
-   */
-  webNavigation.onCommitted.addListener(({tabId}) => {
-    exec(tabId, {
-      file: `/${__.JS}install-hook-userstylesworld.js`,
-      runAt: 'document_start',
-    });
-  }, {
-    url: [
-      {hostEquals: 'userstyles.world'},
-    ],
-  });
-  /*
    * FF misses some about:blank iframes so we inject our content script explicitly
    */
   if (__.B_FIREFOX || __.B_ANY && FIREFOX) {

@@ -15,7 +15,6 @@ import './settings';
 import SectionsEditor from './sections-editor';
 import SourceEditor from './source-editor';
 import './colorpicker-helper';
-import USWIntegration from './usw-integration';
 import {HOTKEYS, openHotkeyPopup} from './util';
 import './windowed-mode';
 import './css/index.css';
@@ -25,7 +24,6 @@ import './css/index.css';
   if (scrollInfo.sticky) toggleSticky(true);
   const uc = editor.isUsercss;
   EditorHeader();
-  USWIntegration();
   // TODO: load respective js on demand?
   $rootCL.add(uc ? 'usercss' : 'sectioned');
 

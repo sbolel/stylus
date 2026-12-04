@@ -4,7 +4,6 @@ export const actionPopupUrl = ownRoot + 'popup.html';
 export const installUsercss = 'install-usercss.html';
 export const workerPath = '/js/worker.js';
 export const swPath = __.MV3 && `/${__.PAGE_BG}.js`;
-export const favicon = host => `https://icons.duckduckgo.com/ip3/${host}.ico`;
 export const rxGF = /^((https:\/\/)(?:update\.)?((?:greasy|sleazy)fork\.org\/scripts\/)(\d+)\/.*?\.)(meta|user)(\.css)$|$/;
 
 export const uso = 'https://userstyles.org/';

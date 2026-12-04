@@ -33,85 +33,6 @@
 
     <main>
 
-      <div class="block" id="updates">
-        <h2 i18n="optionsCustomizeUpdate"></h2>
-        <div class="items swap">
-          <label>
-            <p i18n="optionsUpdateInterval" data-clickable="0"></p>
-            <input type="number" min="0" id="updateInterval">
-          </label>
-          <label>
-            <p i18n="manageOnlyEnabled"></p>
-            <input type="checkbox" id="updateOnlyEnabled" class="slider">
-          </label>
-        </div>
-      </div>
-
-      <div class="block sync-options">
-        <h2 i18n="optionsCustomizeSync"></h2>
-        <div class="flex wrap center-items no-stretch" style="gap:1em">
-          <div class="select-wrapper">
-            <select class="cloud-name">
-              <option value="none" i18n="optionsSyncNone"></option>
-            </select>
-          </div>
-          <div class="actions">
-            <button class="connect"></button>
-            <button class="sync-now" i18n="optionsSyncSyncNow"></button>
-            <button class="sync-login" i18n="optionsSyncLogin"></button>
-          </div>
-          <div class="sync-status"></div>
-          <table class="drive-options" data-drive="webdav">
-            <tr>
-              <td i18n="optionsSyncUrl"></td>
-              <td><input type="url" data-option="url"></td>
-            </tr>
-            <tr>
-              <td i18n="optionsSyncUsername"></td>
-              <td><input type="text" data-option="username"></td>
-            </tr>
-            <tr>
-              <td i18n="optionsSyncPassword"></td>
-              <td><input type="password" data-option="password"></td>
-            </tr>
-          </table>
-          <table class="drive-options" data-drive="github">
-            <tr>
-              <td i18n="optionsSyncOwner"></td>
-              <td><input type="text" data-option="owner"></td>
-            </tr>
-            <tr>
-              <td i18n="optionsSyncRepo">
-                <a data-cmd="note" class="icon" tabindex="0" i18n="title:optionsSyncRepoHint">
-                  <i class="i-info"></i>
-                </a>
-              </td>
-              <td><input type="text" data-option="repo"></td>
-            </tr>
-            <tr>
-              <td i18n="optionsSyncBranch"></td>
-              <td><input type="text" data-option="branch" i18n="placeholder:optionsSyncBranchDefault"></td>
-            </tr>
-            <tr>
-              <td i18n="optionsSyncToken">
-                <a data-cmd="note" class="icon" tabindex="0" i18n="title:optionsSyncTokenHint">
-                  <i class="i-info"></i>
-                </a>
-              </td>
-              <td><input type="password" data-option="token"></td>
-            </tr>
-            <tr>
-              <td i18n="optionsSyncApiUrl">
-                <a data-cmd="note" class="icon" tabindex="0" i18n="title:optionsSyncApiUrlHint">
-                  <i class="i-info"></i>
-                </a>
-              </td>
-              <td><input type="url" data-option="apiBase" placeholder="https://api.github.com"></td>
-            </tr>
-          </table>
-        </div>
-      </div>
-
       <div class="block">
         <h2 i18n="stylePreferSchemeLabel"></h2>
         <div class="items no-stretch">
@@ -191,28 +112,12 @@
         <h2 i18n="general"></h2>
         <div class="items swap">
           <label>
-            <p i18n="optionTargetIcons">
-              <a id="favs-note" data-cmd="note" class=icon tabindex="0"><i class=i-info></i></a>
-            </p>
-            <input type="checkbox" id="manage.newUI.favicons" class="slider">
-          </label>
-          <label show-if="manage.newUI.favicons">
-            <p i18n="manageFaviconsGray"></p>
-            <input type="checkbox" id="manage.newUI.faviconsGray" class="slider">
-          </label>
-          <label>
             <p i18n="optionCompactWidth"></p>
             <input type="number" id="compactWidth" min="100" max="9999">
           </label>
           <label class="chromium-only">
             <p i18n="optionsAdvancedContextDelete"></p>
             <input type="checkbox" id="editor.contextDelete" class="slider">
-          </label>
-          <label>
-            <p i18n="optionsUrlInstaller">
-              <a id="installer-note" data-cmd="note" class=icon tabindex="0"><i class=i-info></i></a>
-            </p>
-            <input type="checkbox" id="urlInstaller" class="slider">
           </label>
         </div>
       </div>

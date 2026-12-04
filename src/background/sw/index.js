@@ -4,9 +4,7 @@ import {CLIENT_DATA_PREFIX, kMainFrame, kSubFrame} from '@/js/consts';
 import {_execute} from '@/js/msg';
 import {initRemotePort} from '@/js/port';
 import {ownRoot} from '@/js/urls';
-import {cloudDrive} from '../db-to-cloud-broker';
 import setClientData from '../set-client-data';
-import offscreen from '../offscreen';
 import '..';
 
 const CLIENT_DATA_PREFIX_URL = ownRoot + CLIENT_DATA_PREFIX;
@@ -61,13 +59,6 @@ global.onfetch = evt => {
 
 // API
 global.onmessage = initRemotePort.bind(_execute);
-
-cloudDrive.webdav = async cfg => {
-  const res = await offscreen.webdavInit(cfg);
-  const webdav = offscreen.webdav;
-  for (const k in res) res[k] ??= webdav.bind(null, k);
-  return res;
-};
 
 /**
  * This ensures that SW starts even before our page makes a clientData request inside.

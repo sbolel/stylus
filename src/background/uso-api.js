@@ -5,7 +5,6 @@ import download from './download';
 import * as styleMan from './style-manager';
 import * as usercssMan from './usercss-manager';
 
-const pingers = {};
 const getMd5Url = usoId => `https://update.userstyles.org/${usoId}.md5`;
 
 export function deleteStyle(usoId) {
@@ -24,18 +23,7 @@ export async function getUpdatability(usoId, asObject) {
     : state;
 }
 
-export function pingback(usoId, delay) {
-  clearTimeout(pingers[usoId]);
-  delete pingers[usoId];
-  if (delay > 0) {
-    return __.KEEP_ALIVE(new Promise(resolve => (
-      pingers[usoId] = setTimeout(ping, delay, usoId, resolve)
-    )));
-  }
-  if (delay !== false) {
-    return ping(usoId);
-  }
-}
+export const pingback = () => Promise.resolve(true);
 
 /**
  * Replicating USO-Archive format
@@ -91,12 +79,6 @@ function useVars(style, src, cfg) {
 function findStyle(usoId, md5Url = getMd5Url(usoId)) {
   return styleMan.find({md5Url})
     || styleMan.find({installationUrl: URLS.makeInstallUrl('usoa', usoId)});
-}
-
-async function ping(id, resolve) {
-  await fetch(`${URLS.uso}styles/install/${id}?source=stylish-ch`);
-  if (resolve) resolve(true);
-  return true;
 }
 
 function makeKey(key, varMap) {

@@ -14,7 +14,6 @@ import * as syncMan from '../sync-manager';
 import {tabCache, set as tabSet} from '../tab-manager';
 import {getUrlOrigin} from '../tab-util';
 import * as usercssMan from '../usercss-manager';
-import * as uswApi from '../usw-api';
 import * as urlCache from './cache';
 import './init';
 import {onBeforeSave, onSaved} from './fixer';
@@ -361,10 +360,6 @@ export function remove(id, reason, many) {
       if (i >= 0) group.splice(i, 1);
     }
     setOrderImpl(orderWrap, {calc: false});
-  }
-  if (style._usw && style._usw.token) {
-    // Must be called after the style is deleted from styleMap
-    uswApi.revoke(id);
   }
   broadcast({
     method: 'styleDeleted',

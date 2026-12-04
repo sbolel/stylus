@@ -8,9 +8,9 @@ import {swController} from '@/js/msg-init';
 import * as prefs from '@/js/prefs';
 import {isDark, onDarkChanged} from '@/js/dom-themer';
 import {CHROME, FIREFOX, MAC, MOBILE, OPERA} from '@/js/ua';
-import {clamp, isSidebar, sleep, t, urlParams} from '@/js/util';
+import {clamp, isSidebar, sleep, t} from '@/js/util';
 import {getActiveTab, ignoreChromeError} from '@/js/util-webext';
-import {openStyleFinder, pSideFinder, selUnstylable} from './events';
+import {selUnstylable} from './events';
 import {initHotkeys} from './hotkeys';
 import {createWriterElement, showStyles, updateStateIcon} from './render';
 import './popup.css';
@@ -36,7 +36,6 @@ if (!isFullscreenPopup && window === top)
   initHotkeys(data);
   if (port) // re-entry from connectPort()
     return;
-  if (urlParams.has(pSideFinder)) openStyleFinder();
   (function connectPort() {
     ignoreChromeError();
     port = chrome.runtime.connect({name: kPopup + ':' + tabId});

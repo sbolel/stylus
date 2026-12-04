@@ -46,6 +46,9 @@ const VARS = {
   CM_PATH,
   DEV,
   ENTRY: false,
+  MANUAL_INSTALLS: process.env.STYLUS_EGRESS_MODE === 'B',
+  INSTALL_ORIGINS: (process.env.STYLUS_INSTALL_ORIGINS || '')
+    .split(',').map(s => s.trim()).filter(Boolean),
   IS_BG: false,
   JS,
   MIRROR_PREFIX,

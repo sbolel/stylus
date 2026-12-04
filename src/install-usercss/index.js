@@ -10,11 +10,8 @@ import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
 import {styleCodeAt} from '@/js/style-util';
 import {renderTargetIcons} from '@/js/target-icons';
-import {isLocalhost} from '@/js/urls';
-import {clipString, debounce, deepEqual, sessionStore, t, tryURL, urlParams} from '@/js/util';
+import {clipString, debounce, deepEqual, sessionStore, t, tryURL} from '@/js/util';
 import {closeCurrentTab} from '@/js/util-webext';
-import DirectDownloader from './direct-downloader';
-import PortDownloader from './port-downloader';
 import '../css/target-site.css';
 import '../edit/css/settings.css';
 import './install-usercss.css';
@@ -39,7 +36,6 @@ let dup;
 let liveReload;
 let liveReloadEnabled = false;
 let sectionsPromise;
-let tabId;
 let vars;
 
 // "History back" in Firefox (for now) restores the old DOM including the messagebox,
@@ -48,17 +44,10 @@ document.on('visibilitychange', () => {
   $$remove('#message-box:not(.config-dialog)');
   if (installed) liveReload();
 });
-setTimeout(() => !cm && showSpinner($id('header')), 200);
 
 (async function init() {
-  const {hash} = location;
-  if (hash) {
-    urlParams.set('updateUrl', initialUrl = hash.slice(1));
-    history.replaceState(null, '', location.pathname + '?' + urlParams);
-  }
   fsh = window.fsh;
-  tabId = +(urlParams.get('tabId') || -1);
-  initialUrl ??= fsh ? fsh._url : urlParams.get('updateUrl');
+  initialUrl = fsh?._url;
 
   /** @type {Promise<?string>} */
   let firstGet;
@@ -69,18 +58,14 @@ setTimeout(() => !cm && showSpinner($id('header')), 200);
       if (oldCode !== code) return (oldCode = code);
     };
     firstGet = getData();
-  } else if (!initialUrl) {
-    if (history.length > 1) history.back();
-    else closeCurrentTab();
-  } else if (tabId < 0) {
-    getData = DirectDownloader(initialUrl);
-    firstGet = API.usercss.getInstallCode(initialUrl)
-      .then(code => code || getData())
-      .catch(getData);
-  } else if (!__.MV3) {
-    getData = PortDownloader(initialUrl, tabId);
-    firstGet = getData({force: true});
+  } else if (__.MANUAL_INSTALLS && window === top) {
+    initialUrl = await chooseManualStyleUrl();
+    firstGet = API.util.download(initialUrl);
+  } else {
+    $id('header').textContent = 'Use the editor or import a local style backup in Manage.';
+    return;
   }
+  setTimeout(() => !cm && showSpinner($id('header')), 200);
 
   const hasFileAccessP = browser.extension.isAllowedFileSchemeAccess();
   const elSettings = template.styleSettings;
@@ -186,12 +171,25 @@ setTimeout(() => !cm && showSpinner($id('header')), 200);
     style.preferScheme = e.target.value;
   };
 
-  if (!initialUrl || isLocalhost(initialUrl)) {
+  if (fsh) {
     $('.live-reload input').onchange = liveReload;
   } else {
     $('.live-reload').remove();
   }
 })();
+
+function chooseManualStyleUrl() {
+  return new Promise(resolve => {
+    const form = $id('manual-install-url');
+    form.hidden = false;
+    form.onsubmit = evt => {
+      evt.preventDefault();
+      if (!evt.isTrusted || !form.reportValidity()) return;
+      form.hidden = true;
+      resolve($id('manual-style-url').value.trim());
+    };
+  });
+}
 
 function updateMeta(newStyle) {
   if (newStyle) {
@@ -358,7 +356,7 @@ function enablePostActions() {
   $id('delete').onclick = async () => {
     if (await messageBox.confirm(t('deleteStyleConfirm'), 'danger', t('confirmDelete'))) {
       await API.styles.remove(id);
-      if (tabId < 0 && history.length > 1) {
+      if (history.length > 1) {
         history.back();
       } else {
         closeCurrentTab();
@@ -440,7 +438,7 @@ function initLiveReload() {
     $('.install').disabled = liveReloadEnabled;
     Object.assign($id('live-reload-install-hint'), {
       hidden: !liveReloadEnabled,
-      textContent: t(`liveReloadInstallHint${tabId >= 0 ? 'FF' : ''}`),
+      textContent: t('liveReloadInstallHint'),
     });
   };
 

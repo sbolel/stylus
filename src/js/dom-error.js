@@ -26,7 +26,11 @@ function showUnhandledError(a, b, c, d, err = a /* window.onerror has 5 params *
     elEntry = $create('details', [
       $create('summary', [
         $tag('span'),
-        $create('a', {target: '_blank', rel: 'noopener', tabIndex: 0}, t('reportBug')),
+        $create('a', {
+          href: 'https://github.com/sbolel/stylus/issues',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        }, t('reportBug')),
       ]),
       $tag('pre'),
     ]);
@@ -37,35 +41,8 @@ function showUnhandledError(a, b, c, d, err = a /* window.onerror has 5 params *
       navigator.userAgent.replace(
         /\(KHTML.+?\) |(Mozilla|AppleWebKit|Gecko)\S+ | Safari\/537\.36/g, '') +
       `\n- Stylus: ${MF.version} (MV${__.MV3 ? 3 : 2})\n`;
-    const onauxclick = elError.onauxclick = async (evt, target = evt.target) => {
-      if (target.href !== '')
-        return;
-      evt.preventDefault();
-      target.disabled = true;
-      const title = location.pathname.slice(1, -5/*drop ".html"*/) + ': ' +
-        target.parentElement.$('span').innerText;
-      let url;
-      try {
-        url = 'https://api.github.com/search/issues?q=' + encodeURIComponent(title) +
-          '+in:title+repo:openstyles/stylus+is:issue&sort=created&order=asc&per_page=1';
-        url = (
-          await (await fetch(url, {headers: {'Accept': 'application/vnd.github+json'}})).json()
-        ).items[0].html_url;
-      } catch {
-        url = 'https://github.com/openstyles/stylus/issues/new?' + new URLSearchParams({
-          title,
-          labels: 'bug',
-          body: formatText(target),
-        });
-      }
-      target.href = url;
-      target.disabled = false;
-      if (evt.button < 2) open(url, '_blank');
-    };
     elError.onclick = evt => {
       const {target} = evt;
-      if (target.rel)
-        return onauxclick(evt, target);
       if (target === elError || target.closest('details'))
         return;
       if (target.$('.i-copy'))
