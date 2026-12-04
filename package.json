@@ -68,7 +68,8 @@
   },
   "scripts": {
     "lint": "eslint . --cache",
-    "test": "run-p lint test-csslint test-beautify test-color",
+    "test": "run-p lint test-csslint test-beautify test-color test-hardening",
+    "test-hardening": "node --test tools/test-hardening.js",
     "test-csslint": "node tools/test-css.js",
     "test-beautify": "node --test tools/test-beautify.js",
     "test-color": "node --test tools/test-color.js",

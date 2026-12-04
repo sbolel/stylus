@@ -1,12 +1,13 @@
 import './intro';
 import '@/js/browser';
-import {k_msgExec, kBadFavs, kInvokeAPI, pEditorPanelAutoHide, pKeyMap} from '@/js/consts';
+import {kBadFavs, kInvokeAPI, pEditorPanelAutoHide, pKeyMap} from '@/js/consts';
 import {DNR, getRuleIds, updateDynamicRules, updateSessionRules} from '@/js/dnr';
-import {_execute, onMessage} from '@/js/msg';
+import {isRuntimeSender, onMessage} from '@/js/msg';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
 import {CHROME, FIREFOX, MOBILE, WINDOWS} from '@/js/ua';
-import {sleep} from '@/js/util';
+import {ownRoot} from '@/js/urls';
+import {hasOwn, sleep} from '@/js/util';
 import {broadcast, pingTab} from './broadcast';
 import './broadcast-injector-config';
 import initBrowserCommandsApi from './browser-cmd-hotkeys';
@@ -17,6 +18,7 @@ import initContextMenus from './context-menus';
 import {draftsDB, mirrorStorage, prefsDB, stateDB} from './db';
 import download from './download';
 import {refreshIconsWhenReady} from './icon-manager';
+import {createApiInvoker} from './invoke-api';
 import setClientData from './set-client-data';
 import * as styleMan from './style-manager';
 import {fixUrlPrefixInLess, inferHomepages} from './style-manager/fixer';
@@ -37,13 +39,13 @@ Object.assign(API, /** @namespace API */ {
     get: dataHub.get.bind(dataHub),
     has: dataHub.has.bind(dataHub),
   },
-  draftsDB,
+  draftsDB: {get: draftsDB.get, put: draftsDB.put, delete: draftsDB.delete},
   prefs: {
     set(data) {
       for (const k in data) prefs.set(k, data[k]);
     },
   },
-  prefsDB,
+  prefsDB: {get: prefsDB.get, put: prefsDB.put, delete: prefsDB.delete},
   state: {
     set: (key, val) => void (__.MV3 ? stateDB.put(val, key) : dataHub.set(key, val)),
   },
@@ -139,14 +141,14 @@ async function onStartup() {
   mirrorStorage(styleMap);
 }
 
+const invokeApi = createApiInvoker(API, {
+  extensionRoot: ownRoot,
+  runtimeId: chrome.runtime.id,
+  isRuntimeSender,
+  owns: Object.hasOwn || hasOwn,
+});
 onMessage.set((m, sender) => {
-  if (m.method === kInvokeAPI) {
-    let res = API;
-    for (const p of m.path.split('.')) res = res && res[p];
-    if (!res) throw new Error(`Unknown API.${m.path}`);
-    res = res.apply({msg: m, sender}, m.args);
-    return res ?? null;
-  }
+  if (m.method === kInvokeAPI) return invokeApi(m, sender);
 }, true);
 
 //#endregion
@@ -158,7 +160,6 @@ onMessage.set((m, sender) => {
     initContextMenus();
   }
   if (!__.MV3) {
-    global[k_msgExec] = _execute;
     broadcast({method: 'backgroundReady'});
   }
 })();
