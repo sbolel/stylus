@@ -108,10 +108,7 @@ async function update() {
     const full = [];
     const partial = [];
     for (const [url, match] of urls.entries()) {
-      const faviconUrl = url.startsWith(URLS.ownRoot)
-        ? MF_ICON
-        : URLS.favicon(new URL(url).hostname);
-      const icon = $create('img', {src: faviconUrl});
+      const icon = url.startsWith(URLS.ownRoot) ? $create('img', {src: MF_ICON}) : '';
       if (match.text.length === url.length) {
         full.push($create('a', {tabIndex: 0}, [
           icon,

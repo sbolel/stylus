@@ -1,5 +1,5 @@
 import {
-  kAppJson, kContentType, kMainFrame, kPopup, kStyleIds, kSubFrame, pDisableAll, pPatchCsp,
+  kAppJson, kContentType, kMainFrame, kPopup, kStyleIds, kSubFrame, pDisableAll,
   pStyleViaXhr,
 } from '@/js/consts';
 import {updateSessionRules} from '@/js/dnr';
@@ -18,7 +18,6 @@ import {isOptionSite, optionSites} from './option-sites';
 import makePopupData from './popup-data';
 import {getSectionsByUrl} from './style-manager';
 import * as tabMan from './tab-manager';
-import {patchCsp, patchCspMetaTag} from './util';
 
 const REVOKE_TIMEOUT = 10e3;
 const kRuleIds = 'ruleIds';
@@ -192,23 +191,10 @@ function modifyHeaders(req) {
   const {responseHeaders} = req;
   const {payload} = data;
   const styled = payload.sections.length;
-  const cspOn = __values[pPatchCsp]
-    && (!(v = optionSites[pPatchCsp]) || isOptionSite(v, req.url));
-  let csp = (__.B_FIREFOX || __.B_ANY && FIREFOX || cspOn)
-    && findHeader(responseHeaders, 'content-security-policy');
-  if (cspOn && (__.B_FIREFOX || __.B_ANY && FIREFOX)
-    && (v = findHeader(responseHeaders, kContentType))
-    && /^text\/html|^application\/xhtml/i.test(v.value) // only HTML-based pages process <meta>
-  ) {
-    patchCspMetaTag(req.requestId);
-  }
-  if (csp) {
-    let m = (v = csp.value).match(rxStyleSrc);
-    m &&= m[1].match(rxNonce);
-    if (m) tabMan.set(req.tabId, 'nonce', req.frameId, payload.cfg.nonce = m[1]);
-    // We don't change CSP if there are no styles when the page is loaded
-    // TODO: show a reminder in the popup to reload the tab when the user enables a style
-    csp = cspOn && styled && (csp.value = patchCsp(v));
+  if (__.B_FIREFOX || __.B_ANY && FIREFOX) {
+    const csp = findHeader(responseHeaders, 'content-security-policy');
+    const nonce = csp?.value?.match(rxStyleSrc)?.[0].match(rxNonce)?.[1];
+    if (nonce) tabMan.set(req.tabId, 'nonce', req.frameId, payload.cfg.nonce = nonce);
   }
   if (!styled) {
     removePreloadedStyles(req, key, data);
@@ -229,7 +215,7 @@ function modifyHeaders(req) {
       blobId = false;
     }
   }
-  if (blobId || csp) {
+  if (blobId) {
     return {responseHeaders};
   }
 }

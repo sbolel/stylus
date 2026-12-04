@@ -10,7 +10,7 @@ import {ownRoot} from '@/js/urls';
 import {capitalize, clipString, isSidebar, stringAsRegExpStr, t} from '@/js/util';
 import {MF} from '@/js/util-webext';
 import {isBlocked, tabId, tabUrlSupported} from '.';
-import {openStyleFinder, pSideConfig, tSideHint} from './events';
+import {pSideConfig, tSideHint} from './events';
 import {closeMenu, menu, openMenu} from './menu';
 
 const EXT_NAME = `<${MF.name}>`;
@@ -21,16 +21,6 @@ export const installed = $id('installed');
 const writerIcon = $('#write-wrapper .icon');
 const disabler = $('#disableAll-label');
 let titleCSP;
-
-let initNoStyles = () => {
-  initNoStyles = null;
-  const el = $('#no-styles');
-  el.on('click', () => {
-    openStyleFinder();
-    el.style.pointerEvents = 'none';
-    el.$('b').remove();
-  }, {once: true});
-};
 
 export function showStyles({frames}) {
   installed.textContent = '';
@@ -65,7 +55,6 @@ export function reSort(entries) {
     installed.append(...sortStyles(entries || [...installed.children]));
   }
   if ($rootCL.toggle('no-styles', !installed.firstChild)) {
-    initNoStyles?.();
     $('#main-actions').append(disabler);
   } else {
     $('#toggler').append(disabler);

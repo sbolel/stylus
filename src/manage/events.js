@@ -1,4 +1,4 @@
-import {kPopup, kStyleIdPrefix, UCD} from '@/js/consts';
+import {kPopup, kStyleIdPrefix} from '@/js/consts';
 import {$toggleClasses} from '@/js/dom';
 import {
   animateElement, configDialog, getEventKeyName, messageBox, scrollElementIntoView,
@@ -11,7 +11,6 @@ import {browserWindows, getOwnTab} from '@/js/util-webext';
 import {filterAndAppend, showFiltersStats} from './filters';
 import {createStyleElement, createTargetsElement, fitNameColumn, updateTotal} from './render';
 import * as sorter from './sorter';
-import {checkUpdate, handleUpdateInstalled} from './updater-ui';
 import {
   installed, isColumnable, lazyAddEntryTitle, objectDiff, queue, styleToDummyEntry, UI,
 } from './util';
@@ -55,16 +54,6 @@ const ENTRY_ROUTES = {
   },
 
   '.homepage': openLink,
-
-  '.check-update'(event, entry) {
-    checkUpdate(entry, {single: true});
-  },
-
-  '.update'(event, entry) {
-    const json = entry.updatedCode;
-    json.id = entry.styleId;
-    (json[UCD] ? API.usercss.install : API.styles.install)(json);
-  },
 
   async '.delete'(event, entry) {
     animateElement(entry);
@@ -182,10 +171,6 @@ function handleDelete(id) {
   const node = $id(kStyleIdPrefix + id);
   if (node) {
     node.remove();
-    if (node.matches('.can-update')) {
-      const btnApply = $id('apply-all-updates');
-      btnApply.dataset.value = Number(btnApply.dataset.value) - 1;
-    }
     showFiltersStats();
     updateTotal(-1);
   }
@@ -208,9 +193,6 @@ function handleUpdate(style, {reason, method} = {}, defer) {
     }
   } else {
     updateTotal(1);
-  }
-  if ((reason === 'update' || reason === 'install') && entry.matches('.updatable')) {
-    handleUpdateInstalled(entry, reason);
   }
   const res = filterAndAppend({entry, defer}).then(!defer && sorter.update);
   if (!entry.matches('.hidden') && reason !== 'import' && reason !== 'sync') {

@@ -17,6 +17,7 @@ compiler[DEV ? 'watch' : 'run'](...[DEV && {
     console.error(err, ...[err.details].filter(Boolean));
     process.exit(1);
   } else {
+    if (!DEV && stats.hasErrors()) process.exitCode = 1;
     console.log(stats.toString({
       colors: true,
       modules: false,

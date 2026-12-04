@@ -15,6 +15,13 @@
   <template data-id="styleSettings"><%= require('./edit/style-settings.html').default %></template>
 </head>
 <body id="stylus-install-usercss" class="dvh100">
+  <% if (__.MANUAL_INSTALLS) { %>
+  <form id="manual-install-url" hidden>
+    <label for="manual-style-url">HTTPS .user.css URL</label>
+    <input id="manual-style-url" type="url" required>
+    <button type="submit">Download for preview</button>
+  </form>
+  <% } %>
   <div id="header" class="header"> <!-- id is used by the global css and resizer -->
     <header class="header-contents">
       <div>

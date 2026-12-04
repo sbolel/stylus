@@ -12,6 +12,7 @@ import {order} from './style-manager/util';
  */
 export default function initStyleViaApi() {
   const ACTIONS = {
+    __proto__: null,
     styleApply,
     styleDeleted,
     styleUpdated,

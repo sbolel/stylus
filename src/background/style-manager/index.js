@@ -1,6 +1,6 @@
 import {
   IMPORT_THROTTLE, k_size, kEditorScrollInfo, kExclusions, kInclusions, kOverridden, kTabOvr, kUrl,
-  pDisableAll, pExposeIframes, pKeepAlive, pPatchCsp, pStyleViaASS, pStyleViaXhr, UCD,
+  pDisableAll, pKeepAlive, pPatchCsp, pStyleViaASS, pStyleViaXhr, UCD,
 } from '@/js/consts';
 import {__values} from '@/js/prefs';
 import {calcStyleDigest, styleCodeAt} from '@/js/style-util';
@@ -12,9 +12,7 @@ import {db, draftsDB, stateDB} from '../db';
 import {isOptionSite, optionSites} from '../option-sites';
 import * as syncMan from '../sync-manager';
 import {tabCache, set as tabSet} from '../tab-manager';
-import {getUrlOrigin} from '../tab-util';
 import * as usercssMan from '../usercss-manager';
-import * as uswApi from '../usw-api';
 import * as urlCache from './cache';
 import './init';
 import {onBeforeSave, onSaved} from './fixer';
@@ -233,9 +231,6 @@ export function getSectionsByUrl(url, {id, init, dark} = {}) {
     // TODO: enable in FF when it supports sourceURL comment in style elements (also options.html)
     name: __values.exposeStyleName,
     nonce: td.nonce?.[frameId],
-    top: __values[pExposeIframes] &&
-      (!(v = optionSites[pExposeIframes]) || isOptionSite(v, url)),
-    topUrl: isTop ? '' : getUrlOrigin(tab.url || td[kUrl]?.[0]),
     wake: __values[pKeepAlive] >= 0,
     order,
   };
@@ -361,10 +356,6 @@ export function remove(id, reason, many) {
       if (i >= 0) group.splice(i, 1);
     }
     setOrderImpl(orderWrap, {calc: false});
-  }
-  if (style._usw && style._usw.token) {
-    // Must be called after the style is deleted from styleMap
-    uswApi.revoke(id);
   }
   broadcast({
     method: 'styleDeleted',

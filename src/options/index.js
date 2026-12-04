@@ -1,6 +1,6 @@
 import '@/js/dom-init';
 import '@/js/browser';
-import {kBadFavs, pKeepAlive} from '@/js/consts';
+import {pKeepAlive} from '@/js/consts';
 import {$create, $root, $rootCL} from '@/js/dom';
 import {setupConditionalPrefs, setupLivePrefs} from '@/js/dom-prefs';
 import {getEventKeyName, messageBox, setInputValue} from '@/js/dom-util';
@@ -9,17 +9,12 @@ import {API} from '@/js/msg-api';
 import {swController} from '@/js/msg-init';
 import * as prefs from '@/js/prefs';
 import {FIREFOX, MAC, OPERA} from '@/js/ua';
-import {favicon, usoa, usw} from '@/js/urls';
-import {clamp, getHost, NOP, t} from '@/js/util';
+import {clamp, NOP, t} from '@/js/util';
 import {browserSidebar} from '@/js/util-webext';
-import './options-sync';
 import '@/css/onoffswitch.css';
 import './options.css';
 
 $$('input[min], input[max]').forEach(enforceInputRange);
-if (location.hash === '#sync-styles') {
-  $('.cloud-name').focus();
-}
 $('#FOUC .items').textContent = t(__.MV3 ? 'optionFOUCMV3' : 'optionFOUCMV2', [
   t('optionsAdvancedStyleViaXhr'),
   t('optionKeepAlive'),
@@ -27,12 +22,6 @@ $('#FOUC .items').textContent = t(__.MV3 ? 'optionFOUCMV3' : 'optionFOUCMV2', [
 $id(pKeepAlive).previousElementSibling.firstChild.textContent +=
   (/^(zh|ja|ko)/.test($root.lang) ? '' : ' ') +
   t('optionKeepAlive2').trim();
-$('#favs-note').title = t('optionTargetIconsNote', getHost(favicon('')));
-$('#installer-note').dataset.title = t('optionsUrlInstallerNote', [
-  usw + 'explore',
-  usoa + 'browse/categories',
-  'https://greasyfork.org/scripts?language=css',
-].map(u => `<a href="${u}">${getHost(u)}</a>`).join(', '));
 window.on('keydown', event => {
   if (getEventKeyName(event) === 'Escape') {
     tellTopToCloseOptions();
@@ -49,9 +38,6 @@ $id('manage').onclick = () => {
   } else {
     API.tabs.openManager();
   }
-};
-$id('manage.newUI.favicons').onclick = () => {
-  API.prefsDB.delete(kBadFavs);
 };
 $id('shortcuts').onclick = () => {
   if (__.B_FIREFOX || __.B_ANY && FIREFOX) {

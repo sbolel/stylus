@@ -1,6 +1,10 @@
 import {k_busy, kInvokeAPI} from '@/js/consts';
 import {bgReadySignal} from './msg-api';
 
+// Only the browser runtime listener can vouch for the identity of a sender object.
+const runtimeSenders = new WeakSet();
+export const isRuntimeSender = sender => runtimeSenders.has(sender);
+
 /** @type {Map<function,boolean>} true: returned value is used as the reply */
 export const onMessage = new Map();
 export const onConnect = {};
@@ -60,6 +64,7 @@ function onRuntimeMessage({data, multi, TDM, broadcast}, sender, sendResponse) {
   if (__.ENTRY === true && !__.IS_BG && data.method === kInvokeAPI) {
     return;
   }
+  runtimeSenders.add(sender);
   sender.TDM = TDM;
   const res = _execute(data, sender, multi, broadcast);
   if (broadcast)

@@ -1,14 +1,11 @@
 import '@/js/dom-init';
-import {kNone, kSidebar, pSync} from '@/js/consts';
-import {$create, $root, $toggleDataset} from '@/js/dom';
+import {kSidebar} from '@/js/consts';
+import {$create, $root} from '@/js/dom';
 import showUnhandledError from '@/js/dom-error';
 import {setupLiveDetails, setupLivePrefs} from '@/js/dom-prefs';
 import {animateElement} from '@/js/dom-util';
-import {onMessage} from '@/js/msg';
 import {swController} from '@/js/msg-init';
 import * as prefs from '@/js/prefs';
-import * as syncUtil from '@/js/sync-util';
-import {favicon} from '@/js/urls';
 import {isSidebar, t} from '@/js/util';
 import InjectionOrder from './injection-order';
 import {showStyles} from './render';
@@ -25,7 +22,7 @@ import '@/css/target-site.css';
 (async () => {
   const data = __.MV3 && swController ? prefs.clientData : await prefs.clientData;
   const {badStyles} = data;
-  const selectorOpts = '#manage-options-button, #sync-styles';
+  const selectorOpts = '#manage-options-button';
   setupLiveDetails();
   setupLivePrefs();
   UI.render(true);
@@ -44,7 +41,6 @@ import '@/css/target-site.css';
     showUnhandledError(`${t('dbError')} (${badStyles.length} ${t('importReportLegendInvalid')})`);
     console.log(badStyles);
   }
-  initSyncButton(data.sync || {});
   import('./import-export');
 })();
 
@@ -56,30 +52,6 @@ document.styleSheets[0].insertRule(
     'filteredStylesAllHidden',
   ].map(id => `--${id}:"${CSS.escape(t(id))}";`).join('')
   }}`);
-
-function initSyncButton(sync) {
-  const el = $id('sync-styles');
-  const elMsg = $('#backup p');
-  const render = val => {
-    const driveId = val.drive || prefs.__values[pSync];
-    const drive = syncUtil.DRIVE_NAMES[driveId];
-    const hasFav = drive && driveId !== 'webdav';
-    const img = el.$('img');
-    const msg = drive ? syncUtil.getStatusText(val) : '';
-    el.title = t('optionsCustomizeSync');
-    el.classList.toggle('icon', !hasFav);
-    $toggleDataset(el, 'cloud', drive);
-    elMsg.textContent = msg === syncUtil.pending || msg === syncUtil.connected ? '' : msg;
-    img.hidden = !hasFav;
-    img.src = hasFav ? favicon(driveId + '.com') : '';
-    el.$('i').hidden = hasFav;
-  };
-  onMessage.set(e => {
-    if (e.method === 'syncStatusUpdate') render(e.status);
-  });
-  prefs.subscribe(pSync, (k, v) => v === kNone && render({}));
-  render(sync);
-}
 
 async function EmbeddedOptions(show, el, selector, toggler) {
   document.title = t(show ? 'optionsHeading' : 'styleManager');

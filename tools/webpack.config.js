@@ -133,9 +133,16 @@ function makeManifest(files) {
   if (GITHUB_ACTIONS) {
     delete base.key;
   }
-  if (HMR) {
-    const csp = "script-src 'self' http://localhost:8080; connect-src 'self' *";
-    base.content_security_policy = MV3 ? {extension_pages: csp} : csp;
+  if (VARS.MANUAL_INSTALLS) {
+    if (!VARS.INSTALL_ORIGINS.length) {
+      throw new Error('Mode B requires STYLUS_INSTALL_ORIGINS');
+    }
+    const policy = base.content_security_policy;
+    const strict = MV3 ? policy.extension_pages : policy;
+    const directive = "connect-src 'self' data: blob:";
+    const manual = strict.replace(directive, () =>
+      `${directive} ${VARS.INSTALL_ORIGINS.join(' ')}`);
+    base.content_security_policy = MV3 ? {extension_pages: manual} : manual;
   }
   return JSON.stringify(base, null, 2);
 }
@@ -222,7 +229,6 @@ module.exports = [
       new CopyPlugin({
         patterns: [
           {context: SRC, from: 'icon/**', to: DST},
-          {context: SRC + 'content', from: 'install*.js', to: DST + JS},
           {context: SRC, from: MANIFEST.replace('.', `?(-${FLAVOR}*).`), to: MANIFEST,
             transformAll: makeManifest},
           {context: SRC, from: '_locales/**', to: DST},
@@ -300,11 +306,8 @@ module.exports = [
     output: {path: DST + JS},
   })),
 
-  MV3 && makeLibrary('db-to-cloud/lib/drive/webdav', 'webdav'),
 
   makeContentScript('apply.js'),
-  makeContentScript('hook-uso.js'),
-  MV3 && makeContentScript('hook-uso-page-mv3.js'),
   makeLibrary('@/js/worker', undefined, {ENTRY: 'worker'}),
   makeLibrary({less: 'less/lib/less-browser/bootstrap'}, 'less'),
 ].filter(Boolean);

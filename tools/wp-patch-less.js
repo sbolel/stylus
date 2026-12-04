@@ -21,7 +21,9 @@ module.exports = makePatchOptions([
     [/import sourceMapBuilder.+|sourceMapBuilder = .+/g, ''],
   ],
   [BROWSER + 'index.js',
-    [/import browser .+/, ''],
+    [/import (?:browser|FM) .+/g, ''],
+    // The browser file manager resolves Less imports using XMLHttpRequest.
+    [/const environment = less\.environment;[\s\S]+?less\.FileManager = FileManager;/, ''],
     [/import PluginLoader .+|less.PluginLoader = .+/g, ''],
     [/const document = .+/, ''],
     [/const typePattern = [\s\S]+(?=return less;)/, ''],

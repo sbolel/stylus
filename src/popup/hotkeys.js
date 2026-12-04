@@ -4,7 +4,7 @@ import {moveFocus} from '@/js/dom-util';
 import {API} from '@/js/msg-api';
 import {CHROME, MAC} from '@/js/ua';
 import {t} from '@/js/util';
-import {openEditor, openStyleFinder, styleFinder} from '@/popup/events';
+import {openEditor} from '@/popup/events';
 import {tabId} from '.';
 import {btnDel, closeMenu, menu, openMenu} from './menu';
 
@@ -94,14 +94,7 @@ function onKeyDown(evt) {
     evt.preventDefault();
     return;
   }
-  if (ctrlKey) {
-    if (mkey === '^f') {
-      evt.preventDefault();
-      openStyleFinder();
-    }
-    return;
-  }
-  if (styleFinder.on && $isTextInput())
+  if (ctrlKey || $isTextInput())
     return;
   if (key === '`' || key === '*' || code === 'Backquote') {
     if (!togglables.length) getTogglables(true);
